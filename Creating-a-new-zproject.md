@@ -1,3 +1,8 @@
+Zonator can create a new project (or Zproject) in two ways:
+
+1. By creating a new, empty project with template folder structure and files (.spp, .dat, .bat) for user-defined variants.
+1. By scanning an existing Zonation setup folder for bat-files and constructing a project based on those. 
+
 ```
 library(zonator)
 
