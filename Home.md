@@ -2,4 +2,4 @@ For the most part, following examples use the Zonation tutorial data from Hunter
 
 ### Documentation
 
-1. [How to create a new zproject](https://github.com/jlehtoma/zonator/wiki/Creating-a-new-zproject)
+1. [How to create a new zproject](zonator-project)
