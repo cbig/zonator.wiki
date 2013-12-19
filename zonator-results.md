@@ -79,8 +79,8 @@ you can also get the data for particular features.
 
 ```r
 # Get feature-specific curves
-feature.curves <- curves(results.caz)
-head(feature.curves)
+feature.curves.caz <- curves(results.caz)
+head(feature.curves.caz)
 ```
 
 ```
@@ -96,8 +96,8 @@ head(feature.curves)
 ```r
 
 # Get just 2 species
-duo.curves <- curves(results.caz, cols = c("Koala", "Tiger.quoll"))
-head(duo.curves)
+duo.curves.caz <- curves(results.caz, cols = c("Koala", "Tiger.quoll"))
+head(duo.curves.caz)
 ```
 
 ```
@@ -122,8 +122,8 @@ groups:
 
 ```r
 # Get group-specific curves
-feature.grp.curves <- curves(results.caz, groups = TRUE)
-head(feature.grp.curves)
+feature.grp.curves.caz <- curves(results.caz, groups = TRUE)
+head(feature.grp.curves.caz)
 ```
 
 ```
@@ -139,8 +139,8 @@ head(feature.grp.curves)
 ```r
 
 # Get all the aggregate stats for owls
-owls.grp.curves <- curves(results.caz, groups = TRUE, cols = c("min.owls", "mean.owls", "max.owls", "w.mean.owls", "ext2.owls"))
-head(owls.grp.curves)
+owls.grp.curves.caz <- curves(results.caz, groups = TRUE, cols = c("min.owls", "mean.owls", "max.owls", "w.mean.owls", "ext2.owls"))
+head(owls.grp.curves.caz)
 ```
 
 ```
@@ -162,8 +162,8 @@ a specific range:
 ```r
 
 # Get performance values for 2 species for a range between 60% and 75% of landscape lost
-duo.curves.range <- curves(results.caz, cols = c("Koala", "Tiger.quoll"), lost.lower = 0.6, lost.upper = 0.75)
-head(duo.curves.range)
+duo.curves.caz.range <- curves(results.caz, cols = c("Koala", "Tiger.quoll"), lost.lower = 0.6, lost.upper = 0.75)
+head(duo.curves.caz.range)
 ```
 
 ```
@@ -177,7 +177,7 @@ head(duo.curves.range)
 ```
 
 ```r
-tail(duo.curves.range)
+tail(duo.curves.caz.range)
 ```
 
 ```
@@ -225,20 +225,174 @@ performance(results.caz, lost.levels, groups = TRUE)
 ```
 
 
+**Pro tip!** If you're a heavy user of Hadley Wickham's excellent 
+[ggplot2](http://ggplot2.org/) package you might a lot of time 
+[reshaping](http://www.statmethods.net/management/reshape.html) your data. 
+Method `performance()` also has an optional argument `melted` which if set TRUE 
+will make the method return performance data in a melted format and thus readily 
+suitable for ggplot2-plotting (see below for a plotting example).
+
+
+```r
+# Define the levels of landscape lost
+lost.levels <- c(0.25, 0.5, 0.75)
+# Notice that performance operates with Zresults-object
+performance(results.caz, lost.levels, melted = TRUE)
+```
+
+```
+##                  feature pr.lost perf.levels
+## 1                  Koala    0.25       0.851
+## 2             Masked.owl    0.25       0.853
+## 3           Powerful.owl    0.25       0.816
+## 4            Tiger.quoll    0.25       0.900
+## 5              Sooty.owl    0.25       0.865
+## 6        Squirrel.glider    0.25       0.812
+## 7  Yellow-bellied.glider    0.25       0.811
+## 8                  Koala    0.50       0.601
+## 9             Masked.owl    0.50       0.633
+## 10          Powerful.owl    0.50       0.598
+## 11           Tiger.quoll    0.50       0.622
+## 12             Sooty.owl    0.50       0.667
+## 13       Squirrel.glider    0.50       0.582
+## 14 Yellow-bellied.glider    0.50       0.575
+## 15                 Koala    0.75       0.319
+## 16            Masked.owl    0.75       0.345
+## 17          Powerful.owl    0.75       0.312
+## 18           Tiger.quoll    0.75       0.330
+## 19             Sooty.owl    0.75       0.403
+## 20       Squirrel.glider    0.75       0.300
+## 21 Yellow-bellied.glider    0.75       0.299
+```
+
+
 ### Plotting performance curves
 
-Performance data (curves) can also be easily plotted, feature- or group-wise.
+To make plotting examples more interesting, let's use also another variant that
+uses Zonation's masking capability.
 
 
 ```r
-plot(feature.curves, invert.x = TRUE, main = "All features")
+variant.mask <- get_variant(tutorial.project, "05_hierarchical_removal_mask")
+
+featurenames(variant.mask) <- c("Koala", "Masked.owl", "Powerful.owl", "Tiger.quoll", "Sooty.owl", "Squirrel.glider", "Yellow-bellied.glider")
+labels <- c("mammals", "owls")
+names(labels) <- c(1, 2)
+groupnames(variant.mask) <- labels
+
+results.mask <- results(variant.mask)
+feature.curves.mask <- curves(results.mask)
+feature.grp.curves.mask <- curves(results.mask, groups = TRUE)
 ```
 
-![plot of chunk curves-plotting](figure/curves-plotting1.png) 
+
+Performance data (curves) can also be easily plotted, feature- or group-wise:
+
 
 ```r
-plot(duo.curves, invert.x = TRUE, main = "Just few features")
+plot(feature.curves.caz)
 ```
 
-![plot of chunk curves-plotting](figure/curves-plotting2.png) 
+![plot of chunk curves-plotting-1](figure/curves-plotting-1.png) 
+
+
+Plotting-methods for `ZCurvesDataFrame` and `ZGroupCurvesDataFrame` classes 
+include a couple of convience arguments as well. By defaul, the scale on x-axis
+ranges from 0 to 1 and has a label "Prop. of landscape lost". The other way of 
+presenting the x-axis is to have it range from 1 to 0 and label it "Proportion
+of landscape under conservation". This behavior can be controlle by using the
+argument `invert.x` for `plot-method`. The title of the plot can be set using
+`main`-argument.
+
+
+```r
+plot(feature.curves.caz, invert.x = TRUE, main = "All features")
+```
+
+![plot of chunk curves-plotting-2](figure/curves-plotting-2.png) 
+
+
+Argument `subs` can have a character vector of feature names to be plotted, i.e.
+a subset of all features. Different overall statistics can also be plotted. 
+Statistics supported are: `mean`, `min`, and `w.mean` for feature-specific 
+curves. Each of these is a logical argument that can be set to `TRUE`/`FALSE`.
+They correspond to "Average proportion remaining over all features", 
+"Minimum proportion remaining over all features", and
+"Weighted average proportion remaining over all features" respectively. 
+
+
+```r
+plot(feature.curves.caz, invert.x = TRUE, main = "Just few features", subs = c("Yellow-bellied.glider", "Sooty.owl"), mean = TRUE)
+```
+
+![plot of chunk curves-plotting-3](figure/curves-plotting-3.png) 
+
+
+Group-specific curves can be plotted in similar fashion.
+
+
+```r
+plot(feature.grp.curves.caz, invert.x = TRUE, main = "All groups")
+```
+
+![plot of chunk curves-plotting-4](figure/curves-plotting-4.png) 
+
+
+Subsetting works the same as with individual features.
+
+
+```r
+plot(feature.grp.curves.caz, invert.x = TRUE, main = "All groups", subs = c("owls"))
+```
+
+![plot of chunk curves-plotting-5](figure/curves-plotting-5.png) 
+
+
+Both feature- and group-specific curve plotting methods also have an argument
+called `monochrome`. Setting this argument to `TRUE` will use only monochrome
+colours which may be useful e.g. for publication figures.
+
+
+```r
+plot(feature.grp.curves.caz, invert.x = TRUE, main = "All groups", monochrome = TRUE)
+```
+
+![plot of chunk curves-plotting-6](figure/curves-plotting-6.png) 
+
+
+Group plotting also has a set of statistics which can be plotted, but the 
+behaviour is slightly different to that of features. What is plotted by default 
+are group-specific mean values. Other statistics are `min`, `max`, and `w.mean`
+which correspond to "Minimum proportion remaining for a feature within group",
+"Maxmimum proportion remaining for a feature within group", and 
+"Weighted average proportion remaining for group". Note that `mean` will always
+be `TRUE` unless it's explicitly set to `FALSE`.
+
+
+```r
+plot(feature.grp.curves.mask, invert.x = TRUE, main = "All groups", mean = TRUE, min = TRUE, max = TRUE)
+```
+
+![plot of chunk curves-plotting-7](figure/curves-plotting-7.png) 
+
+
+### Plotting performance levels
+
+If you want to summarize how much each feature has retained it's occurrence 
+level in a given stage of the cell removal process, you can easily created 
+bar plots out of selected performance levels. For example, if you'd like to 
+know how much of the original occurrenve level each of species in our tutorial 
+data has left when 10% percent of the landscape is under conservation, you 
+could do the following:
+
+
+```r
+# NOTE: we're using melted=TRUE here
+occr.remaining <- performance(results.caz, c(0.9, 0.95, 0.98), melted = TRUE)
+ggplot(occr.remaining, aes(x = factor(feature), y = perf.levels, fill = factor(pr.lost))) + geom_bar(position = "dodge", stat = "identity")
+```
+
+![plot of chunk perfomance-hist](figure/perfomance-hist.png) 
+
+
 
