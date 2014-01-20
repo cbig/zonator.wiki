@@ -1,12 +1,12 @@
 <!--
 %\VignetteEngine{knitr::knitr}
-%\VignetteIndexEntry{Create zonator project based on existing data}
+%\VignetteIndexEntry{Working with Zonator results: curves}
 -->
 
 
 
 
-## Exploring results
+## 1. Introduction to working with Zonation results
 
 First, let's set up the scene.
 
@@ -23,9 +23,8 @@ variant.caz <- get_variant(tutorial.project, "01_core_area_zonation")
 
 # Let's also rename the features and groups while we're at it
 featurenames(variant.caz) <- c("Koala", "Masked.owl", "Powerful.owl", "Tiger.quoll", "Sooty.owl", "Squirrel.glider", "Yellow-bellied.glider")
-labels <- c("mammals", "owls")
-names(labels) <- c(1, 2)
-groupnames(variant.caz) <- labels
+
+groupnames(variant.caz) <- c(`1` = "mammals", `2` = "owls")
 ```
 
 
@@ -53,14 +52,17 @@ has_results(variant.caz)
 ## 
 ## $prop
 ## [1] TRUE
+## 
+## $ppa.lsm
+## [1] FALSE
 ```
 
 
 Value `TRUE` indicates that Zonation has already been run and results are 
-available and `FALSE` indicates that results are not available. For the tutorial
-data used here, all the results are available.
+available and `FALSE` indicates that results are not available.
 
-Results of a given variant can be extracted using `results()`.
+Results of a given variant - if present - can be extracted using `results()`.
+The resulting object will be an instance of `Zresults` class.
 
 
 ```r
@@ -68,7 +70,14 @@ results.caz <- results(variant.caz)
 ```
 
 
-### Working with performance results (curves)
+Object `results.caz` can in turn be queried with various dedicated methods
+described in more detail below.
+
+----
+
+## 2. Performance curves
+
+### 2.1 Working with performance data
 
 Raw curves data (with or without groups) can be extracted from results using 
 `curves()`. Optional argument `groups` defines whether feature or group specific
@@ -266,7 +275,7 @@ performance(results.caz, lost.levels, melted = TRUE)
 ```
 
 
-### Plotting performance curves
+### 2.2 Plotting performance curves
 
 To make plotting examples more interesting, let's use also another variant that
 uses Zonation's masking capability.
@@ -376,7 +385,7 @@ plot(feature.grp.curves.mask, invert.x = TRUE, main = "All groups", mean = TRUE,
 ![plot of chunk curves-plotting-7](figure/curves-plotting-7.png) 
 
 
-### Plotting performance levels
+### 2.3 Plotting performance levels
 
 If you want to summarize how much each feature has retained it's occurrence 
 level in a given stage of the cell removal process, you can easily created 
@@ -395,4 +404,99 @@ ggplot(occr.remaining, aes(x = factor(feature), y = perf.levels, fill = factor(p
 ![plot of chunk perfomance-hist](figure/perfomance-hist.png) 
 
 
+---
+
+## 3. Raster results
+
+### 3.1. Priority rank rasters
+
+One of the main outputs of a Zonation analysis is the priority rank rasters
+which gives each cell in the landscape a value [0, 1] indicating the final 
+priority rank (0 = the lowest, 1 = the highest). Rank raster is part of 
+`Zresults` object just as the performance curves above. Method `rank_raster()`
+can be used to get the rank raster object. The color scheme used is really up 
+to the user, but having a consistent and expressive color scheme for all the
+results helps. `zlegends()` can be used for ready-to-go color schemes that can 
+used when plotting the raster objects.
+
+
+```r
+rank.caz <- rank_raster(results.caz)
+# Let's use a spectral color scheme designed for Zonation rank maps
+leg <- zlegend("spectral")
+plot(rank.caz, breaks = leg$values, col = leg$colors)
+```
+
+![plot of chunk rank-raster-1](figure/rank-raster-1.png) 
+
+
+You can of course get all rank rasters individually from your project's 
+variants, but an alternative approach is to call `rank_rasters()` (note
+the plural in method name!) directly on your project object. This will result
+in a `RasterStack` object containing all the rank rasters as respective layers.
+If you want to plot all rank rasters in your project for comparison, you could 
+do the following:
+
+
+```r
+# RasterStack is returned
+all.ranks <- rank_rasters(tutorial.project)
+plot(all.ranks, breaks = leg$values, col = leg$colors, nc = 1)
+```
+
+![plot of chunk rank-raster-2](figure/rank-raster-2.png) 
+
+
+Naturally, all mehtods defined for a [RasterStack](http://hosho.ees.hokudai.ac.jp/~kubo/Rdoc/library/raster/html/stack.html) object are available. For example, checking 
+the distributions of individual stack layers (i.e. rank rasters) and the 
+correlation between the values of layers can be done using `pairs()`. Following
+example examines correlation between variants 1-3.
+
+
+```r
+pairs(stack(all.ranks[[1:3]]), method = "kendall")
+```
+
+![plot of chunk rank-raster-3](figure/rank-raster-3.png) 
+
+
+Values are sampled from the whole distribution of values to increase
+execution speed. Note also that we are using `kendall` as method for 
+correlation.
+
+Masking is another usefuls analysis tool. In the following example we are using
+the maskfile `mask_rs.tif` shipping with Zonation basic tutorial in order to
+inspect the distribution of priorities within a subset of the landscape (i.e.
+protected areas, PAs). In the following example, note that method 
+`rank_raster()` has been implemented for class `Zvariant`. In other words, you 
+can call it on both your variant or results object. `plot_hist()` accepts 
+two rasters as arguments: first is the rank raster and the second one is a mask
+raster. Histogram is then plotted based on the values of the rank raster within
+the mask raster.
+
+
+```r
+pas.file <- system.file("extdata/tutorial/data", "mask_rs.tif", package = "zonator")
+pas <- raster(pas.file)
+# Reclass zeros as NA
+pas[pas == 0] <- NA
+# Plot the histogram of rank.caz within mask raster
+plot_hist(x = rank.caz, pas, add.median = TRUE)
+```
+
+![plot of chunk rank-raster-4](figure/rank-raster-4.png) 
+
+
+[rasterVis](http://oscarperpinan.github.io/rastervis/) is another useful 
+package for plottign raster data. For example, `levelplot()` can be used to 
+plot data and show a marginal plot of of a function across each coordinate
+(here using mean): 
+
+
+```r
+library(rasterVis)
+levelplot(rank.caz, FUN.margin = mean, par.settings = rasterTheme(region = leg$colors))
+```
+
+![plot of chunk rank-rasterVis-1](figure/rank-rasterVis-1.png) 
 

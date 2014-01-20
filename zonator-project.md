@@ -196,21 +196,22 @@ groupnames(variant.caz)
 ```
 
 ```
-## [1] NA
+## [[1]]
+## NULL
+## 
+## [[2]]
+## NULL
 ```
 
 ```r
 
-# Contruct a group name mapping using a named character vector
-labels <- c("mammals", "owls")
-names(labels) <- c(1, 2)
-groupnames(variant.caz) <- labels
+# Construct a group name mapping using a named character vector
+groupnames(variant.caz) <- c(`1` = "mammals", `2` = "owls")
 groupnames(variant.caz)
 ```
 
 ```
-##         1         2 
-## "mammals"    "owls"
+## [1] "mammals" "owls"
 ```
 
 
