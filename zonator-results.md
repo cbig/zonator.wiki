@@ -79,16 +79,33 @@ described in more detail below.
 
 ### 2.1 Working with performance data
 
-Raw curves data (with or without groups) can be extracted from results using 
-`curves()`. Optional argument `groups` defines whether feature or group specific
-curves are returned. If you don't need every feature or aggregate statistic,
-you can also get the data for particular features.
+Raw curves data (with or without groups) can be extracted from the variant or 
+results using `curves()`. Optional argument `groups` defines whether feature or 
+group specific curves are returned. If you don't need every feature or aggregate 
+statistic, you can also get the data for particular features.
 
 
 
 ```r
 # Get feature-specific curves
 feature.curves.caz <- curves(results.caz)
+head(feature.curves.caz)
+```
+
+```
+##   pr_lost   cost min_pr ave_pr  w_pr ext1 ext2 Koala Masked.owl Powerful.owl Tiger.quoll Sooty.owl Squirrel.glider Yellow-bellied.glider
+## 1   0.000 110280  1.000  1.000 1.000    0    0 1.000      1.000        1.000           1     1.000           1.000                 1.000
+## 2   0.001 110170  1.000  1.000 1.000    0    0 1.000      1.000        1.000           1     1.000           1.000                 1.000
+## 3   0.002 110060  0.999  0.999 0.999    0    0 0.999      1.000        0.999           1     0.999           0.999                 1.000
+## 4   0.003 109950  0.999  0.999 0.999    0    0 0.999      1.000        0.999           1     0.999           0.999                 0.999
+## 5   0.004 109840  0.998  0.999 0.999    0    0 0.998      0.999        0.998           1     0.999           0.998                 0.999
+## 6   0.005 109730  0.998  0.998 0.998    0    0 0.998      0.999        0.998           1     0.998           0.998                 0.999
+```
+
+```r
+
+# Note! Using curves() variant.caz will work as well
+feature.curves.caz <- curves(variant.caz)
 head(feature.curves.caz)
 ```
 
@@ -495,6 +512,7 @@ plot data and show a marginal plot of of a function across each coordinate
 
 ```r
 library(rasterVis)
+# Note that breaks in the following are different from the previous maps
 levelplot(rank.caz, FUN.margin = mean, par.settings = rasterTheme(region = leg$colors))
 ```
 
